@@ -6,7 +6,7 @@ This is an independent, two-level implementation of the navigation pattern in [R
 
 ## Run
 
-Python 3.10+ is sufficient; there are no third-party runtime or test dependencies.
+The offline retriever and tests use only the Python 3.10+ standard library.
 
 ```powershell
 python -B -m decision_tree
@@ -25,17 +25,7 @@ The adapter targets the documented TypeSafe `POST /v1/systemone` API, `noul` que
 
 ## How it works
 
-```mermaid
-flowchart LR
-    Q[Query] --> D[Joint document decisions]
-    H[Titles and summaries] --> D
-    D --> K[Keep top document budget]
-    K --> E[Expand retained branches only]
-    E --> P[Joint passage decisions]
-    P --> R[Keep global passage budget]
-    R --> M[Optional choice rerank of first m]
-    M --> O[Evidence and pruning trace as JSON]
-```
+![Decision Tree Retrieval · Architecture and data flow](docs/architecture.svg)
 
 Document scoring sees titles and summaries, not passage bodies. Passage scoring sees only retained branches. Binary relevance values do not need to sum to one. Choice probabilities do, and reorder only the first `m` retained passages; the remaining tail keeps its binary order. Here `m` is the smaller of `--rerank` and the retained passage count; fewer than two skips choice entirely. Ties preserve corpus order. `--weight-by-document` explicitly multiplies passage scores by parent scores before ranking. The returned trace contains all evaluated IDs and scores.
 
